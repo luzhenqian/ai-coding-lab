@@ -1,0 +1,18 @@
+{
+  "name": "rainlog",
+  "version": "1.1.0",
+  "private": true,
+  "description": "雨间 · 单人技术博客与配套项目知识库",
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "start": "node src/server.ts",
+    "demo": "node src/server.ts --demo",
+    "test": "node --test tests/*.test.ts",
+    "find": "node scripts/knowledge.ts find",
+    "vault:check": "node scripts/knowledge.ts check",
+    "vault:sync": "node scripts/knowledge.ts sync",
+    "replay": "node scripts/replay.ts",
+    "verify": "npm test && npm run vault:check && npm run replay"
+  }
+}

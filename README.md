@@ -24,6 +24,7 @@ AI Coding Lab 是一个 AI 实战教程合集，涵盖 **AI 编程** 和 **AI �
 | 2 | [个人博客](./vibe-coding/nextjs-blog/) | ⭐⭐ 初级 | 一个全栈博客系统，支持文章管理、分类标签、评论 |
 | 3 | [个人博客（评论系统）](./vibe-coding/nextjs-blog-comment/) | ⭐⭐ 初级 | 在博客基础上增加嵌套评论回复功能 |
 | 4 | [FlowBoard 看板](./vibe-coding/flow-board/) | ⭐⭐⭐ 进阶 | 个人 Kanban 看板，支持拖拽排序、多看板、标签、Checklist、搜索过滤、归档、快捷键 |
+| 5 | [雨间 Rainlog · Agent 时代的项目目录](./vibe-coding/rainlog/) | ⭐⭐⭐ 进阶 | 用一个可运行的博客练习组织项目知识，让新会话沿着 [Vault 知识地图](./vibe-coding/rainlog/vault/index.md) 找到规则、决策和回归测试 |
 
 #### Skills（技能定制）
 

@@ -24,6 +24,7 @@ Describe what you want in plain language and let AI generate the code. Perfect f
 | 2 | [Personal Blog](./vibe-coding/nextjs-blog/) | ⭐⭐ Easy | A full-stack blog with article management, categories, tags, and comments |
 | 3 | [Personal Blog (Comments)](./vibe-coding/nextjs-blog-comment/) | ⭐⭐ Easy | Extended blog with nested comment replies |
 | 4 | [FlowBoard Kanban](./vibe-coding/flow-board/) | ⭐⭐⭐ Intermediate | Personal Kanban board with drag-and-drop, multi-board, tags, checklist, search/filter, archive, and keyboard shortcuts |
+| 5 | [Rainlog · Project Structure for Coding Agents](./vibe-coding/rainlog/) | ⭐⭐⭐ Intermediate | Use a working blog and its [knowledge map](./vibe-coding/rainlog/vault/index.md) to help a new agent trace a feature from design decisions to regression tests (in Chinese) |
 
 #### Skills (Custom AI Workflows)
 
