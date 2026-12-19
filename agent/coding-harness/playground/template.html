@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>Coding Harness Lab · 执行模拟器</title>
+<style>/* STYLES */</style>
+</head>
+<body>
+<header>
+ <button id="menu" class="iconBtn" aria-label="实验目录" data-icon="menu"></button>
+ <div class="brand"><svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+ <rect x="1" y="1" width="34" height="34" rx="10" fill="#684be6"/>
+ <path d="M8 21l10 6 10-6M8 15l10 6 10-6M8 15l10-6 10 6" stroke="white" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg>
+ Coding Harness <b>Lab</b></div>
+ <div class="spacer"></div>
+ <button id="import" data-icon="import">导入记录</button><input id="pick" type="file" accept=".json,application/json" hidden>
+ <button data-icon="book" id="help">使用指南</button>
+ <a class="git" href="https://github.com/luzhenqian/ai-coding-lab/tree/main/agent/coding-harness" target="_blank" rel="noopener noreferrer" data-icon="github">GitHub</a>
+</header>
+<div class="layout">
+ <div id="veil"></div>
+ <aside>
+  <nav id="library" aria-label="实验目录"></nav>
+  <div class="offline"><span></span>本地回放 · 无需 API Key</div>
+ </aside>
+ <main>
+  <div class="heading">
+    <div><div class="crumb" id="crumb"></div><h1 id="title">执行模拟器</h1></div>
+    <div class="spacer"></div><div id="variants" aria-label="切换条件"></div>
+    <button class="soft" id="result" data-icon="diff">查看结局</button>
+  </div>
+  <p id="subtitle">正在解压离线实验记录…</p>
+  <section class="stage" aria-label="六组件执行图">
+   <div class="stats"><div class="mode"><i></i><span id="mode"></span></div><div id="counter"></div></div>
+   <div class="map" id="map">
+    <svg id="links" aria-hidden="true" viewBox="0 0 1000 200" preserveAspectRatio="none">
+      <path d="M250 51H420" data-ends="context loop"/>
+      <path d="M250 149Q330 149 330 100T410 51" data-ends="provider loop"/>
+      <path d="M500 60V132" data-ends="session loop"/>
+      <path d="M610 51H766" data-ends="loop tools"/>
+      <path d="M837 70V130" data-ends="tools runtime"/>
+      <path d="M260 51Q330 51 330 100T405 149" data-ends="context session"/>
+    </svg>
+   </div>
+   <div class="bar">
+    <button class="ctrl" id="reset" title="回到开头" aria-label="回到开头" data-icon="start"></button>
+    <button class="ctrl" id="prev" title="上一步 ←" aria-label="上一步" data-icon="prev"></button>
+    <button class="ctrl primary" id="play" aria-label="播放"></button>
+    <button class="ctrl" id="next" title="下一步 →" aria-label="下一步" data-icon="next"></button>
+    <div id="scrub"><input id="seek" type="range" min="0" value="0" aria-label="跳至事件"></div>
+    <output id="position"></output>
+    <select id="speed" aria-label="播放速度"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+   </div>
+  </section>
+  <div class="panes">
+   <section class="pane" id="logPane">
+    <div class="paneTitle"><i data-icon="list"></i>会话记录 <span>SESSION</span><button id="save" class="iconBtn" data-icon="download" title="导出完整 JSON" aria-label="导出完整 JSON"></button></div>
+    <div class="scroll" id="log" tabindex="0"></div>
+   </section>
+   <section class="pane" id="ctxPane">
+    <div class="paneTitle"><i data-icon="stack"></i>模型上下文 <span>CONTEXT</span><button id="json" class="mini" title="查看请求体">JSON</button></div>
+    <div class="scroll" id="context" tabindex="0"></div>
+   </section>
+   <section class="pane" id="userPane">
+    <div class="paneTitle"><i data-icon="monitor"></i>用户界面 <span>UI</span><button id="inspect" class="mini">步骤详情</button></div>
+    <div class="scroll" id="client" tabindex="0"></div>
+   </section>
+  </div>
+  <footer><span>← → 单步　·　空格 播放与暂停　·　点击组件可定位事件</span><span id="info">模型决策由脚本预设，读写与测试由 Node.js 实际执行</span></footer>
+ </main>
+</div>
+<dialog id="modal"><div class="dialogHead"><h2 id="modalTitle"></h2><button id="close" data-icon="close" class="iconBtn" aria-label="关闭"></button></div><article id="body"></article></dialog>
+<noscript>请使用启用 JavaScript 的现代浏览器打开本地 HTML。</noscript>
+<script id="data" type="application/octet-stream">__DATA__</script>
+<script>/* APP */</script>
+</body>
+</html>

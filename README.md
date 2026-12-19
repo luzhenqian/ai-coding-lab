@@ -64,6 +64,7 @@ AI Agent 实战项目。
 | 2 | [JobSpy 求职分析助手](./agent/job-spy/) | ⭐⭐⭐ 进阶 | AI 解析 JD + 匹配简历，链式分析 vs 单次分析对比，输出求职策略 |
 | 3 | [ResearchHub 多源调研助手](./agent/research-hub/) | ⭐⭐⭐ 进阶 | AI 四路并行调研，输入公司名即出分析报告（并行化模式实战） |
 | 4 | [Agent 编排模式实战](./agent/mastra-orchestration/) | ⭐⭐⭐⭐ 高级 | 用 Mastra 实现 4 种 Agent 编排模式（Supervisor / Workflow / Handoff / Council）+ 混合编排，配套 React Flow 可视化 |
+| 5 | [Coding Harness Lab](./agent/coding-harness/) | ⭐⭐⭐⭐ 高级 | 用 TypeScript 手写六个组件，在[离线模拟器](./agent/coding-harness/playground/index.html)回放工具调用，完成 [8 个实验](./agent/coding-harness/experiments/)和 Rainlog 回归实战 |
 
 ## 适合谁
 

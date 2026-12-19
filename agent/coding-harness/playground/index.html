@@ -1,0 +1,1579 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>Coding Harness Lab · 执行模拟器</title>
+<style>* {
+  box-sizing: border-box;
+}
+:root {
+  --ink: #1c2235;
+  --muted: #687286;
+  --edge: #e1e4ec;
+  --purple: #6346d9;
+  --paper: #f5f6fa;
+  --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--paper);
+  font:
+    14px/1.55 -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    'PingFang SC',
+    'Microsoft Yahei',
+    sans-serif;
+}
+button,
+select,
+input {
+  font: inherit;
+  color: inherit;
+}
+button,
+a,
+select {
+  touch-action: manipulation;
+}
+button,
+a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  border: 0;
+  background: transparent;
+  text-decoration: none;
+  padding: 7px 10px;
+  border-radius: 8px;
+  line-height: 1.5;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+button:hover,
+a:hover {
+  background: #eeeff6;
+  color: var(--purple);
+}
+button:disabled {
+  opacity: 0.36;
+  cursor: default;
+}
+:focus-visible {
+  outline: 3px solid #9580ff;
+  outline-offset: 2px;
+}
+svg {
+  flex-shrink: 0;
+  display: block;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+.spacer {
+  flex: 1;
+}
+header {
+  height: 66px;
+  background: white;
+  border-bottom: 1px solid var(--edge);
+  display: flex;
+  align-items: center;
+  padding: 0 2.1vw;
+  gap: 11px;
+  position: relative;
+  z-index: 5;
+}
+header button,
+header a {
+  font-size: 13px;
+  font-weight: 500;
+  color: #50576b;
+}
+.brand {
+  font-size: 19px;
+  font-weight: 730;
+  letter-spacing: -0.65px;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.brand b {
+  color: var(--purple);
+  padding-left: 5px;
+}
+.brand svg {
+  margin-right: 11px;
+}
+.git {
+  border: 1px solid #d9dce7;
+  color: var(--ink);
+  font-weight: 600;
+  padding: 7px 14px;
+}
+.layout {
+  display: grid;
+  grid-template-columns: 222px minmax(0, 1fr);
+  max-width: 1820px;
+  margin: auto;
+}
+aside {
+  background: #fff;
+  border-right: 1px solid var(--edge);
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 66px);
+  padding: 25px 15px 20px;
+  gap: 25px;
+}
+nav h3 {
+  font-size: 11px;
+  color: #7c8395;
+  margin: 24px 12px 8px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  display: flex;
+  justify-content: space-between;
+}
+nav h3:first-child {
+  margin-top: 3px;
+}
+nav button {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  color: #4d5367;
+  font-size: 13.5px;
+  gap: 12px;
+  padding: 11px 12px;
+  margin: 1.5px 0;
+  font-weight: 500;
+}
+nav button span {
+  font: 12px var(--mono);
+  color: #858ba0;
+  width: 17px;
+}
+nav button.sel {
+  background: #f0edff;
+  color: #6043d6;
+  font-weight: 650;
+}
+nav button.sel span {
+  color: inherit;
+}
+nav button.sel:after {
+  content: '';
+  border-radius: 100%;
+  background: #775de8;
+  width: 6px;
+  height: 6px;
+  margin-left: auto;
+}
+.offline {
+  margin: auto 10px 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.offline span,
+.mode i {
+  height: 7px;
+  width: 7px;
+  border-radius: 50%;
+  background: #18b494;
+  box-shadow: 0 0 0 4px #e3f8f2;
+}
+main {
+  padding: 25px clamp(20px, 2.5vw, 44px) 14px;
+  min-width: 0;
+  width: 100%;
+  max-width: 1530px;
+  margin: auto;
+}
+.heading,
+.stats,
+.bar,
+.paneTitle,
+.mode,
+footer,
+.dialogHead,
+#variants {
+  display: flex;
+  align-items: center;
+}
+.heading {
+  gap: 14px;
+}
+h1 {
+  font-size: clamp(24px, 2vw, 32px);
+  line-height: 1.26;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+.crumb {
+  font: 600 11px/1.4 var(--mono);
+  letter-spacing: 1.4px;
+  color: var(--purple);
+  margin-bottom: 6px;
+}
+#subtitle {
+  color: #636b7f;
+  margin: 8px 0 19px;
+  font-size: 13.5px;
+}
+#variants {
+  border-radius: 9px;
+  background: #e9eaf2;
+  padding: 3px;
+  gap: 2px;
+}
+#variants:empty {
+  display: none;
+}
+#variants button {
+  border-radius: 7px;
+  color: #677089;
+  font-size: 12px;
+  padding: 7px 11px;
+}
+#variants .sel {
+  color: var(--purple);
+  background: white;
+  box-shadow: 0 1px 3px #2930521c;
+  font-weight: 600;
+}
+.soft,
+.mini {
+  font-weight: 550;
+  background: white;
+  border: 1px solid #dcdfea;
+  font-size: 13px;
+  color: #454d63;
+}
+.soft {
+  padding: 9px 13px;
+}
+.stage {
+  background: radial-gradient(ellipse at 48% 30%, #27244788, transparent 70%), #131624;
+  color: white;
+  border-radius: 17px;
+  box-shadow: 0 4px 12px #18204e0b;
+  position: relative;
+  overflow: hidden;
+}
+.stage:before {
+  content: '';
+  background-image: radial-gradient(#a1a9df26 0.7px, transparent 1px);
+  background-size: 17px 17px;
+  position: absolute;
+  inset: 0 0 58px;
+  pointer-events: none;
+}
+.stats {
+  justify-content: space-between;
+  padding: 14px 23px 0;
+  color: #afb6cd;
+  font: 12px/1.5 var(--mono);
+  position: relative;
+}
+.mode {
+  gap: 9px;
+  color: #e1e1ef;
+  font-size: 12px;
+}
+.mode i {
+  background: #9c8aff;
+  box-shadow: 0 0 0 4px #ad94ff1a;
+}
+.playing .mode i {
+  background: #60eabe;
+  box-shadow: 0 0 10px #6dffcd88;
+}
+.map {
+  position: relative;
+  height: clamp(184px, 23vh, 244px);
+  width: 96%;
+  margin: 0 auto 5px;
+}
+#links {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#links path {
+  stroke: #444c66;
+  stroke-width: 1.6;
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+#links .on {
+  stroke: var(--lit);
+  stroke-dasharray: 6 5;
+  animation: run 1.1s linear infinite;
+}
+@keyframes run {
+  to {
+    stroke-dashoffset: -22;
+  }
+}
+.node {
+  position: absolute;
+  width: 25.2%;
+  max-width: 270px;
+  height: 36%;
+  max-height: 76px;
+  transform: translate(-50%, -50%);
+  background: linear-gradient(120deg, #272d43, #202438);
+  border: 1px solid #414761;
+  border-radius: 12px;
+  text-align: left;
+  justify-content: flex-start;
+  gap: clamp(8px, 1vw, 18px);
+  padding: 8px 1.3%;
+  box-shadow: 0 4px 6px #0608152b;
+  color: #f3f3fd;
+}
+.node:hover {
+  color: white;
+  background: #333751;
+  border-color: var(--c);
+}
+.node[data-key='context'],
+.node[data-key='provider'] {
+  left: 16.3%;
+}
+.node[data-key='loop'],
+.node[data-key='session'] {
+  left: 50%;
+}
+.node[data-key='tools'],
+.node[data-key='runtime'] {
+  left: 83.7%;
+}
+.node[data-key='context'],
+.node[data-key='loop'],
+.node[data-key='tools'] {
+  top: 25.5%;
+}
+.node[data-key='provider'],
+.node[data-key='session'],
+.node[data-key='runtime'] {
+  top: 74.5%;
+}
+.node .glyph {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--c) 13%, transparent);
+  color: var(--c);
+  flex-shrink: 0;
+}
+.node strong {
+  display: block;
+  font-size: 14px;
+  line-height: 1.55;
+  font-weight: 600;
+}
+.node small {
+  display: block;
+  font: 11px/1.4 var(--mono);
+  color: #b2b8cb;
+  letter-spacing: -0.1px;
+  margin-top: 2px;
+}
+.node.active {
+  border-color: var(--c);
+  background: linear-gradient(110deg, color-mix(in srgb, var(--c) 17%, #222338), #23283e);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--c) 14%, transparent),
+    0 0 26px color-mix(in srgb, var(--c) 16%, transparent);
+}
+.node.active:after {
+  content: '';
+  height: 7px;
+  width: 7px;
+  border-radius: 100%;
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  background: var(--c);
+  box-shadow: 0 0 10px var(--c);
+}
+.node.active small {
+  color: var(--c);
+}
+.bar {
+  padding: 11px 19px;
+  gap: 5px;
+  background: #1d2133;
+  border-top: 1px solid #383b50;
+}
+.ctrl {
+  height: 34px;
+  width: 34px;
+  padding: 0;
+  color: #d9dded;
+}
+.ctrl:hover:not(:disabled) {
+  background: #333950;
+  color: #fff;
+}
+.primary {
+  border-radius: 50%;
+  background: #8569ff;
+  color: #fff;
+  margin: 0 2px;
+}
+.primary:hover:not(:disabled) {
+  background: #9e89ff;
+}
+#scrub {
+  flex: 1;
+  margin: 0 15px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  min-width: 38px;
+}
+#seek {
+  width: 100%;
+  min-width: 30px;
+  appearance: none;
+  border-radius: 4px;
+  background: linear-gradient(to right, #9d89ff var(--pct), #41465e var(--pct));
+  height: 5px;
+  cursor: pointer;
+  margin: 0;
+}
+#seek::-webkit-slider-thumb {
+  appearance: none;
+  background: white;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px #9582ff40;
+}
+#seek::-moz-range-thumb {
+  width: 13px;
+  height: 13px;
+  border: 0;
+  background: white;
+  border-radius: 50%;
+}
+#position {
+  font: 12px var(--mono);
+  color: #e3e6f4;
+  white-space: nowrap;
+}
+#speed {
+  font: 13px var(--mono);
+  padding: 4px 5px;
+  border-radius: 7px;
+  background: #30364c;
+  border: 0;
+  margin-left: 12px;
+  color: #eceefd;
+}
+.panes {
+  display: grid;
+  grid-template-columns: 0.94fr 1.15fr 1fr;
+  gap: 15px;
+  margin-top: 19px;
+}
+.pane {
+  background: white;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  min-width: 0;
+  overflow: hidden;
+  box-shadow: 0 2px 4px #20276503;
+}
+.paneTitle {
+  padding: 0 16px;
+  gap: 8px;
+  height: 51px;
+  border-bottom: 1px solid #ebedf3;
+  font-weight: 650;
+  font-size: 14px;
+}
+.paneTitle i {
+  color: var(--purple);
+}
+#ctxPane i {
+  color: #018e81;
+}
+#userPane i {
+  color: #417ad4;
+}
+.paneTitle span {
+  font: 10px var(--mono);
+  letter-spacing: 0.7px;
+  color: #9097aa;
+}
+.paneTitle button {
+  margin-left: auto;
+}
+.iconBtn {
+  padding: 5px;
+  color: #606980;
+}
+.mini {
+  padding: 4px 8px;
+  font-size: 11.5px;
+  border: 1px solid #e3e6ed;
+  border-radius: 6px;
+}
+.scroll {
+  padding: 15px 16px;
+  height: clamp(247px, calc(77vh - 434px), 440px);
+  overflow: auto;
+  font-size: 13px;
+  scrollbar-width: thin;
+  scrollbar-color: #d7dbe6 transparent;
+  overflow-wrap: anywhere;
+}
+#log {
+  padding: 8px;
+}
+.event {
+  width: 100%;
+  font-size: 12px;
+  gap: 10px;
+  padding: 9px 9px;
+  justify-content: flex-start;
+  align-items: center;
+  text-align: left;
+  border-radius: 7px;
+  color: #42485e;
+}
+.event small {
+  color: #8e97ac;
+  font: 11px var(--mono);
+}
+.event i {
+  width: 7px;
+  height: 7px;
+  background: var(--dot);
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.event.now {
+  background: #efedff;
+  color: #5040ba;
+  font-weight: 600;
+}
+.event.now:after {
+  content: '›';
+  margin-left: auto;
+}
+.field {
+  margin: 0 0 11px;
+}
+.tag {
+  font: 600 10px var(--mono);
+  letter-spacing: 0.5px;
+  color: #6960b7;
+  margin-bottom: 4px;
+}
+.field p {
+  font-size: 12.5px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  color: #555d71;
+}
+pre {
+  font: 12px/1.68 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 6px 0;
+  background: #f5f6fb;
+  border: 1px solid #e9ecf3;
+  border-radius: 9px;
+  padding: 10px;
+  color: #39435f;
+}
+.meter {
+  margin-bottom: 15px;
+}
+.meter div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 550;
+  color: #616e83;
+}
+.meter b {
+  font: 11px var(--mono);
+  color: #107871;
+}
+.meter i {
+  height: 5px;
+  display: block;
+  background: #e6f1ee;
+  border-radius: 5px;
+  margin-top: 6px;
+  overflow: hidden;
+}
+.meter i:after {
+  content: '';
+  display: block;
+  background: var(--fill, #27ae96);
+  width: var(--width);
+  height: 100%;
+  border-radius: 4px;
+}
+.bubble {
+  padding: 11px 14px;
+  background: #eff3ff;
+  border-radius: 13px 13px 3px 13px;
+  margin: 0 0 16px 11%;
+  line-height: 1.75;
+  font-size: 12.5px;
+  color: #314674;
+}
+.sender {
+  font: 600 11px var(--mono);
+  letter-spacing: 0.7px;
+  color: #464962;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.sender i {
+  display: grid;
+  place-items: center;
+  background: #efeafe;
+  color: var(--purple);
+  height: 23px;
+  width: 23px;
+  border-radius: 7px;
+}
+.progress {
+  font-size: 12.5px;
+  border-left: 1px solid #dee1ec;
+  margin-left: 11px;
+  padding: 4px 0 5px 16px;
+  position: relative;
+  color: #616980;
+}
+.progress:before {
+  content: '';
+  position: absolute;
+  left: -4px;
+  top: 11px;
+  height: 7px;
+  width: 7px;
+  border-radius: 50%;
+  background: #c1c5d7;
+}
+.progress:last-child {
+  font-weight: 600;
+  color: #43379e;
+}
+.progress:last-child:before {
+  background: #7861da;
+}
+.progress small {
+  display: block;
+  font: 11px/1.6 var(--mono);
+  color: #727d93;
+  margin-top: 3px;
+}
+footer {
+  justify-content: space-between;
+  color: #737d91;
+  font-size: 11.5px;
+  margin-top: 14px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+dialog {
+  border: 0;
+  border-radius: 17px;
+  width: min(675px, 93vw);
+  padding: 0;
+  color: var(--ink);
+  box-shadow: 0 30px 85px #11152a33;
+}
+dialog::backdrop {
+  background: #0b112788;
+  backdrop-filter: blur(3px);
+}
+.dialogHead {
+  justify-content: space-between;
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--edge);
+}
+h2 {
+  font-size: 18px;
+}
+article {
+  padding: 18px 23px 24px;
+  max-height: 68vh;
+  overflow: auto;
+}
+article p {
+  margin: 8px 0 15px;
+  font-size: 14px;
+  line-height: 1.8;
+}
+article h3 {
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+article button {
+  background: #eeeaff;
+  color: var(--purple);
+  margin-top: 8px;
+}
+.add {
+  color: #0a765f;
+}
+.remove {
+  color: #ab3656;
+}
+#menu,
+#veil {
+  display: none;
+}
+@media (min-width: 1600px) {
+  .node {
+    max-width: none;
+  }
+  .layout {
+    grid-template-columns: 246px minmax(0, 1fr);
+  }
+  .event,
+  .field p,
+  .progress,
+  .bubble {
+    font-size: 14px;
+  }
+}
+@media (max-width: 1180px) {
+  .layout {
+    grid-template-columns: 195px minmax(0, 1fr);
+  }
+  aside {
+    padding: 22px 10px;
+  }
+  nav button {
+    font-size: 13px;
+    gap: 7px;
+  }
+  .paneTitle span {
+    display: none;
+  }
+  .node small {
+    font-size: 10px;
+  }
+  .node {
+    gap: 8px;
+  }
+  .node .glyph {
+    width: 31px;
+    height: 31px;
+  }
+  .panes {
+    gap: 10px;
+  }
+}
+@media (max-width: 1020px) {
+  #menu {
+    display: inline-flex;
+  }
+  .layout {
+    display: block;
+  }
+  aside {
+    display: none;
+  }
+  body.menu aside {
+    display: flex;
+    position: fixed;
+    top: 66px;
+    left: 0;
+    bottom: 0;
+    overflow: auto;
+    min-height: 0;
+    width: 238px;
+    z-index: 5;
+  }
+  body.menu #veil {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: #1316247f;
+    z-index: 4;
+  }
+  body.menu header {
+    position: sticky;
+    top: 0;
+  }
+  main {
+    padding: 22px;
+  }
+  .heading {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+}
+@media (max-width: 790px) {
+  header {
+    gap: 5px;
+  }
+  header button,
+  .git {
+    font-size: 0;
+    gap: 0;
+    padding: 8px;
+  }
+  .brand {
+    font-size: 16px;
+  }
+  .panes {
+    grid-template-columns: 1fr 1fr;
+  }
+  .paneTitle {
+    padding: 0 13px;
+  }
+  #userPane {
+    grid-column: 1/-1;
+  }
+  .node .glyph {
+    display: none;
+  }
+  .node {
+    justify-content: center;
+    text-align: center;
+    width: 28%;
+    padding: 4px;
+  }
+  .node small {
+    font-size: 9px;
+  }
+  .stats {
+    font-size: 11px;
+  }
+  .node strong {
+    font-size: 13px;
+  }
+  .bar {
+    gap: 2px;
+    padding: 11px 12px;
+  }
+  .heading {
+    gap: 9px;
+  }
+  #variants:not(:empty) {
+    order: 3;
+    flex-basis: 100%;
+  }
+  #variants button {
+    flex: 1;
+  }
+  .node.active:after {
+    width: 5px;
+    height: 5px;
+    right: 5px;
+    top: 6px;
+  }
+}
+@media (max-width: 580px) {
+  header {
+    height: 58px;
+    padding: 0 11px;
+  }
+  .brand {
+    font-size: 15px;
+  }
+  .brand svg {
+    width: 28px;
+    margin-right: 7px;
+  }
+  .brand b {
+    padding-left: 3px;
+  }
+  .git {
+    border: 0;
+  }
+  body.menu aside {
+    top: 58px;
+  }
+  .layout main {
+    padding: 19px 13px;
+  }
+  #subtitle {
+    margin: 8px 0 13px;
+    font-size: 12.5px;
+  }
+  h1 {
+    font-size: 21px;
+  }
+  .heading {
+    gap: 4px;
+  }
+  .soft {
+    font-size: 12px;
+    padding: 7px;
+  }
+  .heading > div:first-child {
+    max-width: 64%;
+  }
+  #variants:not(:empty) {
+    margin-top: 7px;
+  }
+  .stats {
+    padding: 12px 13px 3px;
+    font-size: 10px;
+  }
+  .mode {
+    font-size: 10px;
+  }
+  .map {
+    width: 100%;
+    height: 162px;
+  }
+  .node {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    border-radius: 9px;
+    height: 40%;
+    width: 28%;
+  }
+  .node .glyph {
+    display: block;
+    background: none;
+    width: auto;
+    height: auto;
+  }
+  .node .glyph svg {
+    height: 18px;
+  }
+  .node small {
+    display: none;
+  }
+  .node strong {
+    font-size: 11px;
+  }
+  .bar {
+    padding: 10px 8px;
+  }
+  .ctrl {
+    width: 28px;
+    height: 28px;
+  }
+  #scrub {
+    margin: 0 8px;
+  }
+  #speed {
+    margin: 0 0 0 5px;
+    font-size: 11px;
+    max-width: 50px;
+  }
+  #position {
+    font-size: 10px;
+  }
+  .panes {
+    grid-template-columns: 1fr;
+    margin-top: 13px;
+  }
+  .paneTitle span {
+    display: block;
+  }
+  .scroll {
+    height: auto;
+    max-height: 265px;
+  }
+  #log {
+    height: 193px;
+  }
+  .event {
+    font-size: 13px;
+  }
+  .crumb {
+    font-size: 10px;
+  }
+  footer span:first-child {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+@media (max-width: 370px) {
+  header {padding: 0 6px;gap: 1px}
+  .brand {font-size: 13.5px}
+  .brand svg {width: 24px;margin-right: 4px}
+  header button, .git {padding: 5px}
+  .layout main {padding: 15px 8px}
+  .ctrl {width:24px}
+  #scrub {margin: 0 4px}
+  #speed {font-size:10px;max-width:44px}
+  .mode, .stats {font-size:9.5px}
+}
+</style>
+</head>
+<body>
+<header>
+ <button id="menu" class="iconBtn" aria-label="实验目录" data-icon="menu"></button>
+ <div class="brand"><svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+ <rect x="1" y="1" width="34" height="34" rx="10" fill="#684be6"/>
+ <path d="M8 21l10 6 10-6M8 15l10 6 10-6M8 15l10-6 10 6" stroke="white" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg>
+ Coding Harness <b>Lab</b></div>
+ <div class="spacer"></div>
+ <button id="import" data-icon="import">导入记录</button><input id="pick" type="file" accept=".json,application/json" hidden>
+ <button data-icon="book" id="help">使用指南</button>
+ <a class="git" href="https://github.com/luzhenqian/ai-coding-lab/tree/main/agent/coding-harness" target="_blank" rel="noopener noreferrer" data-icon="github">GitHub</a>
+</header>
+<div class="layout">
+ <div id="veil"></div>
+ <aside>
+  <nav id="library" aria-label="实验目录"></nav>
+  <div class="offline"><span></span>本地回放 · 无需 API Key</div>
+ </aside>
+ <main>
+  <div class="heading">
+    <div><div class="crumb" id="crumb"></div><h1 id="title">执行模拟器</h1></div>
+    <div class="spacer"></div><div id="variants" aria-label="切换条件"></div>
+    <button class="soft" id="result" data-icon="diff">查看结局</button>
+  </div>
+  <p id="subtitle">正在解压离线实验记录…</p>
+  <section class="stage" aria-label="六组件执行图">
+   <div class="stats"><div class="mode"><i></i><span id="mode"></span></div><div id="counter"></div></div>
+   <div class="map" id="map">
+    <svg id="links" aria-hidden="true" viewBox="0 0 1000 200" preserveAspectRatio="none">
+      <path d="M250 51H420" data-ends="context loop"/>
+      <path d="M250 149Q330 149 330 100T410 51" data-ends="provider loop"/>
+      <path d="M500 60V132" data-ends="session loop"/>
+      <path d="M610 51H766" data-ends="loop tools"/>
+      <path d="M837 70V130" data-ends="tools runtime"/>
+      <path d="M260 51Q330 51 330 100T405 149" data-ends="context session"/>
+    </svg>
+   </div>
+   <div class="bar">
+    <button class="ctrl" id="reset" title="回到开头" aria-label="回到开头" data-icon="start"></button>
+    <button class="ctrl" id="prev" title="上一步 ←" aria-label="上一步" data-icon="prev"></button>
+    <button class="ctrl primary" id="play" aria-label="播放"></button>
+    <button class="ctrl" id="next" title="下一步 →" aria-label="下一步" data-icon="next"></button>
+    <div id="scrub"><input id="seek" type="range" min="0" value="0" aria-label="跳至事件"></div>
+    <output id="position"></output>
+    <select id="speed" aria-label="播放速度"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+   </div>
+  </section>
+  <div class="panes">
+   <section class="pane" id="logPane">
+    <div class="paneTitle"><i data-icon="list"></i>会话记录 <span>SESSION</span><button id="save" class="iconBtn" data-icon="download" title="导出完整 JSON" aria-label="导出完整 JSON"></button></div>
+    <div class="scroll" id="log" tabindex="0"></div>
+   </section>
+   <section class="pane" id="ctxPane">
+    <div class="paneTitle"><i data-icon="stack"></i>模型上下文 <span>CONTEXT</span><button id="json" class="mini" title="查看请求体">JSON</button></div>
+    <div class="scroll" id="context" tabindex="0"></div>
+   </section>
+   <section class="pane" id="userPane">
+    <div class="paneTitle"><i data-icon="monitor"></i>用户界面 <span>UI</span><button id="inspect" class="mini">步骤详情</button></div>
+    <div class="scroll" id="client" tabindex="0"></div>
+   </section>
+  </div>
+  <footer><span>← → 单步　·　空格 播放与暂停　·　点击组件可定位事件</span><span id="info">模型决策由脚本预设，读写与测试由 Node.js 实际执行</span></footer>
+ </main>
+</div>
+<dialog id="modal"><div class="dialogHead"><h2 id="modalTitle"></h2><button id="close" data-icon="close" class="iconBtn" aria-label="关闭"></button></div><article id="body"></article></dialog>
+<noscript>请使用启用 JavaScript 的现代浏览器打开本地 HTML。</noscript>
+<script id="data" type="application/octet-stream">H4sIAAAAAAACA+19bVMbSZbuX8moiVjbYwEqqSRAPT0bszf6bmzsxM7udN/7xfh2y6iwtS1KjCTc47AdIWwwwrza5h25DTYYGhsJu90gEC8R+1PWlVWlT/4Ld7OyVColJamEhcHmdHR0o6qszJOnMvOc59TJJ29ziViwU4xzgduc203+2xWNdQcTXIC7EYxJYjzeFAlea7nJcy4uHOICpJCLSwTjP3IBDm8+QNfFxP+Ji7GL4dAlpM73a4eTeOFnnNyT82N4Y0Z9/VLOvVUmd+TcLrqNwiF098PeCJ4YUTZW5MOMMrmjDCWV9JC2eV+dXFPv7XzYG5EPnyojfTi7g5entaURObf7YW9EO5zQlkaU34a17NT75D3OxXVHQyIX4KJdXZGwJHIuLp4IJnrjXIC7KcbCXWExxLm4WLRXCsW5gM/FdQYjkTgX4N0uTrwpSok4F7hym4v+JIkxLsDFxXg8HJWKj3ABt4tLhBMR0oQyuYVTm3IuqTxdUifXlNS2nM/jh0uciwuJiWA4ctqq6A1zAY7KhLffKmMryuQWd9dV6l0kGu0pdY0vdQ3vJfHqsPr6NeKR8noJP/hV3Zi29kvbzyivlxCPWhDveZ9M/tf2+2SSNDK0qi2N4O0VPLCN3KgFeT1lLXZGpYT494Rto2q+X3sxoKwt4Z+HtYMneGDF2qK8t6lmZpCf96IW5He73SgR/VGU4sXG5cOn6tQcciM1328KNDas7v1Cr5Emxb/1ivEEGc3xW/GE2E2q3V9UZrNy/oW62Icf/qIMDb9P3sMDKapH8iYejGrZPB6ffp/sU/emtYNH75N9eHlU+Y2ULPT9hg/W1fwczsxTTau7L3Fm/sPeiDI9KOe38OMRZWYFH87g8XVlNqtMbSqjmffJe7R+Jb1eSM5rh4PKzJacG9Xu7+PMC3V1U0lN4IfP6Fs8C5Mq1hshawFnCEAaV6Y3zfaV2aylwbFnSnqo8ORAGVvRdfYEb8wWJjP48UhhJoOTc1p2g/ZVmdzB47Pvk/c6JKK+nSGcXkO9cTHWnIi/T96Tc0Nybt2UFqce4NQr0lRPLNoVjoh6qb7OYOcN48/rMVFM0Gc7JDy+TjuNB/eVKUNWbWlNOzjAe+N4/KFZsTrfj9/8rCRXtcxhYSZDtaJOzaljm0p6SBl7rA6lyDvX61E3DvDEqJwbw+P3lKlNPDGqt6Zkx5XXS3R84KFRPJCig0ZdyCiLg+b7xuPrWjZPVJzdxuk1Q8CJMXM8kfcdjZIF6QoXE4NkrRJDYTJffoqFE2Q5uxaM3+CuurjrsWhvDyl31cWJ8US4O5gQuYCf97q4a72h62KCC5BZ4uJCsWhPj0iXrm6xOxq7xQU47q51VvbEojfDITFmOy217Lby5p6xEOgTm2rOOjmJUOh2B9cZ7e4OSqEOLtDBSdGQiJqaEmI80cHdLVsFaBftGtMr+q9tRLVL1D+VsjYU47/nO6TbHRJC1tYQ01yHVN5grFdKhLtF2yaZmWhtjV5B3hahuKIUkkk8uKsu9iG+eMnnQWS26JO8Qyq8nJZz63j5jfZuRVsa+bA37+2Qfod6gvE48nZIUjSBoj8iHjUVBzpqKU5rRMcoNSU4u6O9WSL9bGpqIv9L3OoRA+gC6d8F8jsS7QwmwlEpgC40tyTEYHczudWciAfaArxeoisYjvTGxO9KD/6vaEj83/SqXkKMxaKxALqjN4DQN3/vETsTYgjdDEZ6xThKRNE1EcUTsXBnInILhUSxp0n8W28wEqDlL6NgZ6I3GEFNSDQepTeKty/0tl6gfzeh28U/EAqHAmW37pae6oyGiLDf/PWv3//p22+/+et3//KXfzPKfad3QDcfzX8ISlHpVne0N/5HdJGsBYGWFkYL7QHBc6loBNl3bB0bR0y8dexnNvH+FB31av6J8nOaHYzovx881jUthqqYVo+dafVUNa2eqqaVd2BaPXWa1jbeXdW08mBawbSeK9N6m9NnVIDjXFxPMByj1whiIANdxz1kDeBcnBTsLpovzsUFY9d15GQYKC5gtU7E9HIxMd4bSdAyOl4xlhAXncYSaRSsxmlZjbt3r94tc6vaCDxsgFvlOeJWCdXcKjJMiVvVE0zc0H0q4+13cHc7pCM3S3PX/n5xOtvfLc7wGr6apQd6FdV8NY/FVzPaQZY+1HTSrFZz+y2d9cUJYG2oWKPU0oKU6U288kjdfam97FPe3KOTw1hBifnZf0LWkMzP6timnB9V+7fIukEX2+Iyr6864t97orEE6uqVOsl8sdiHgD62peuX6OCMiYnemITCoQ7pbodUdDiOytswnXpsdGp99cdTa6kGa3OWeqVwt66R2+bCcxd1xaLdZCEx+nihQzqqOKOKioq7oD8db7mALluNcAVtWsRsmEK9NgotzZXjqbP4vLUps87jqlKv4F/FW5V1SZ4OONOkKWHD9CjY6LG0qhxPj8XnrU2ZdR5Xj3oFlZUo7y/ilf0PeyPOFGmKWBVUeByDCo8BKojGOyQy4ct/est/CubPKvjDa4c/vFXxh7cq/vA5wB/eOvEH73ELVQGIBwAIABAAIABAzgUAcTl5+R7ryzcGVfHlEytc8o7t37rxSOmdnyVfWgdTbH89tfprdREddfm0nVzbbnprdbPkvznq5Kk6n7Y9FGr1sORYOerh6bqFR0IGxJtpSMzAW1/MgJgU+5iBq4O7JnZFY6J+uTTXyI1gV0KMWa/TWa6HCo7UaEWb5ZVa1VJereVOM2nTrt4S6GpkrSUIcuxaq2Eky+vRm66GkbzVAyIueseUETFvSb9bFBMdeVU1EZa3DGFRB8UuntJkXYgvo7JmLPiHqaBhOqoV4LBRE/MuWUWxL/R4mrIPkTSVrwVlS0NzOHRUX85CGPWprHoI47QUZhcEqVtdTuIU9SmrepzitJRlF+moW1nOYhFex7EIrxGLIFolXjKZnewFL3tBsFyoEpMQ7GISQtWYhFA1JtHuICYh1BuT8Hlaq8YkvBCTgJgExCQgJgExCYhJQEwCYhJnLCbhaMZ6rTPWWP8rzFiX4RnrvTVmBilN3OHSNQMr2irJcAxtJjjC22/xgzniidm8Ha91mtkLWYbQTDkterFIyrjSTkUtNVFLWm8taS3w6GRkLTZQS1KhlqQWbHIykhYbKJOUDaj5PK0NCagJnzK3Wagjt1loTG6zFVjpfl7FxGbBLrHZXbzkaa+e2KzMLJqpzYKJRa0tVkWhgmMUKhgolLRUFVL67CClryqk9FVPs3WyhcVXL6b0u/mqmFIATAmYEjAlYErAlIApAVMCpgRMCZgSMGVjMKWjwSs0xtcwAIuNryHY4Fu/m28Ivi3DI3N4cFdJJ9V8St2YxMujZeQE229xZkRJTRg+3M5WyYerCt0sLRiPbr+lGIDaSnUopaRfE590YK1wf436jU5bLvIWOK+Y6DEU7uqymnXiyJRlMaDyPAayMFoNoqV8RSN2uWYZ8v1X6pBKRsharb3duFyjhFFladW3Vll5rb7soJQ+m1ycm3fC78GfeX4PKfp9WfAlrm/lNfg9gN7js6D38Hhbgd4DQiPnIDRSkcLD421tNIVHDTdgfF27v0/L4Pyulsl82JsvJhTREUHe+86W8iKpPFuxjjItOUA6n3qkzCwqv04pT0bl/TSdGTWdCOt6NL6ujE/IBwvF5keU9Dpda+R8Xi6GhhmhHT5Cw9IOi1tcCd00epyYRs+ZN429UlXyKwGM4+dgHIV2HxjHUzOOH0vNJLT7gJoJqJkg9g/UTHVTM/nbeaBm+pxWfvigCcxBlJCxnT8h5iD+mMxBwO5zwuw+DeL++JR0Hp4ToPNoc/uBzQNsFtgsSML5PJJwWM4/t/+E9u/zn3L/Puxdr3PvesO2y37Kva/eE9j72tbeBltfwYCDAQcD/rkY8M82M5H1PdrbYKtTfVudan8r4Kt+K2hvq/6toM38VsCbK5wHNVmyFVALomkRcm4Uj8+apbyoyWQx+Z+F0MyYYIoJqMnk7yBVWZIp9GLHWCR5/oRWyfoWSCNX7kr02n+KnQn0F/1/V82VsXjfXCxL//w/B4smmcgBdOFP8bgYI2r4hvTkeMspzwcE9/G+TNS/m63ml4mG72YTTmIzG++FzWzgJYKXCF4ieIkn7yV+yt0LlWcveEBfuAd0dHMK7/3Um1N0i27aY5pUqy2t4IGBUs7w+MPC0o66kNFW+7WR+/XsW1H3dvHmI1o3yRDWWzvqrR1TCsODrNbIcTat6CmpXicpqV44jRUyUuE0VtiuAds14DTW85Ty63GTxQiyfiHrFw5kBesK1hV4oiB2CQeywoGskLINB7LCgaxwICscyAoHssKBrABAAIAAAAEAAskTQFQLRLVwICscyAoHssKBrHAgKxzICgeywoGscCArxCQgJgExCYhJQEwCYhIQk4CYBByeA4fnwOE5cCDrKR/IWju3Gc5khTNZAVYCrARYCbASYCXASoCVACsBVgKshDNZ4UxWOJP1MzqTVXDC8iEAywewfHwqlg9e8AHLB8RGIDZSleWDzBJg+YCD/YDiAyg+HFN8VDatQPEBphU+O8Bnh/NO8fERbhVQfADFB1B8AMUHUHwAxQdQfNhTfFQGIEDxAQAEAAgAEMh7grwnyHuCvKfPiOLjI2IGQPEBFB9A8QEUH0DxARQfQPHROIoPGkDQDu4rM78QmEjtqa4Pu+CEV/DVHZzgITgBwYlzHZwAfAr4FPAp7MuBfTmwL6eRdA9ewVcxuMJbgiukDosvRk0vMbQ7w3holJpBSlUAxBANIoZoB1aIOlkh6kQiAt9eFYl4AYkAEgEkAkgEkAggEUAigEQAiZwThgCBb//EqAi4BIBLoC4uAZ8TLgHfmecSuBaJdv5YRiXgNakE/MAk8PkwCVRmWQQmAYDRwCTw0WxDwCQATALAJHAemQQqm1ZgEgDTChFq2Mhz3pkEPsKtAiYBYBIAJgFgEgAmAWASACYBeyaBygAEmAQAgAAAAQACTAKQHwX5UZAf9RkxCXxEzACYBIBJoOFMAnQkac9fKcOP1fxTq5TUkNPr8u4DmkJFfL/tFXk/jYeySvo1dS3l3Cgeny0iIrZKp5uZlaf3C3MT9CG9mbe4L61sPKd4oxGS1WjBkhykJ7v4nSS7+M98sktnVOqKhDsTkO0C2S6AiAERQ7YLZLtAtgtku0C2C2S7gGkF0wrBZrAakO0C2S6Q7QLZLpDtAtkukO0C2S4AQACAAAABAALZLpDtAtkukO0C2S6Q7fIFZLsoL5LKb8M4tWl4sg/equt9VllbWpBh0VPz5N+Hi3hghbiGv64VBh8SP0p387SXD9SFaX2VPzvBF/vOOc6+0R8ib296E4/P4pFpmiFjOI400UN37spQk+4S4okxo83tt3h8Vll4V/I4LQ8SBKHn3igzq9rSipzrM0V33rgdg89lVO970/N7Wp3k97Se+fyeSLg7bE3uEczkHgGSe46X3CNAbg/gf8D/5zm3p8pHKIdJPTVjx/xHfijiv9QPRQ3ITakRGT5mZorwKRNTWj2tkJgCdgHswvHjwl9eaJAJt7R6Wk8oQ+MkjCNkUZyEcTzeN9bGfzataBw9J/DVtE3wwEdTMI5gHME4Wo0jfD08msQpeE7og8xJuAjeOlwE70e6CN5z4yLUf2RwDRfhmKf/VnQRvPUd/uvIRWj3+au6CF5wEcBFABcBXITz6CLUf4TTF+8otfv8DXGUhE/iKAl1OErCRzpKwrlxlOo/n/SIo1StTiLNwQFJ0dCdHzn3sDA3wZx2ZFvA7MvRmyxrSZuTrIa2M5/VcFOMhbvCZWf0+MzEBrIvDTIbgLYEXHBwwSG1AWhLgLYEaEuAtgSyQ8C0QnQLdg0CbQnQlkDCDdCWAG0J0JYAbQnQlgBtCQAQACAAQACAAG0J0JYAbQnQlgBtCdCWfEa0JToTBnFQ7OIpTdaF+DIqa8aCf5gKGqajWgEOGzUx75JVFPtCj6cp+xBJU/laULY0NIdDR/XlLIRRn8qqhzBOS2F2QZC61eUkTlGfsqrHKU5LWXaRjrqV5SwWUX/uPtEq8ZLJ7GQveNkLguWCY0EoNQ/emCWcQ89WKIJVN4bwwYDS9xwvj1rlUtaWlOFneHdSnVyjX+QJNtXdUYrMCYbbfoszI0pqgkBAo3/9ePutmh/XJvbVhVlLjlTtxp12Q86PoW//48/hhIiOio3Ta8Slth4plttQFnMEou9saYezeOwZEpCc31d2J2hHSKxhZpUCTPp+8PIbZSpVLjxtyqREopJT3Nn4HReVg0LtJ7DlgvfV4CyAPRcQFIKgEASFICgEQSEICkFQ6KwFherfFmWs/xVmrMuAJnpvjZlBShM8UrpmgHVbJRmeuc0ER8Rp1o++tXs7Xus0sxeyDCKbclr0YpGUwTJORS01UUtaby1pLfj0ZGQtNlBLUqGWpBZweDKSFhsok5SNaPoaRA0kfMrkcqGO5HKhMcnlVmCl+3kVM8sFu8xyd/GSp716Zrkys2jmlgsmHLS22OCdaaSlqnnOPjtI6asKKX3V85yd7CHy1Ysp/W6+KqYUAFMCpgRMCZgSMCVgSsCUgCkBUwKmBEzZGEzpaPAKjfE1DMBi42sINvjW7+Ybgm/L8MgcHtxV0kk1n1I3JtkPgsVvlIYPt7NV8uGqQjdLC8aj228pBqC2Uh1KKenXxCcdWCvcX6N+o9OWi8QRziu2O0GFODJlaSSoPJGELIxWg2gpX9GIXa5ZhnyAlzqkkhGyVmtvNy7XKGFUWVr1rVVWXqsvOyilzyYXFwuGpUj0ugOWlWJJE9DJhxm8PIr+Sq/reC47pWXz8uGSls0ShpJ9gr4okMK7k+QtjmcpfJDzeXl/Cg+8JlB9YAWPvyjc3zcAZGoGD+6aVb1P3qNwjjy72qckVxvAuHIyR8mcBYV8ibwr7bxwPnlXzsKAKkZOdKhLZ1eAYMvwTbFDCkW7g2EpgHp6r0XC8Rth6XqHFAnGE98XZ18AedwefxPvaeKFDikYCQfjYjyArsj5ASq1C5lyuJApgAv1SpFwPCGGXEgbHVLXDl36NqPgtYjoQsU7cSnYE78RTVwlW0ojwYQY+p4s6XEdAjeheKyzpScaCXfe0pfO4qVYtDdh2AlyiRjweMvNcDx8LRwJJ24VQWqHpPf4d4jEeYae4L2kHjMaVF8t0gO45FwSZ+bJMVzPX+HxR+rYJlmqf/97deGddnCgpofRD0WRfyBD4+d5OUcvU/l/eJ+89/vfIzwxQlaV10s0HF0YHFHn++XcMsnEyQ3g0Sl5/1CdXKPF5Ny6MrOFU3kyYDP35fxrgkbv76uTb9AVUx0Xm5tb6L9lKriEtMySmpkhkandVfykTzvYUadGtNU+dOWf/vyXf25y8636s11iMNEbE+MtkbD0YxPpRFi63twduqQD3Q7pd79DOLWsTG9oS2vk9x1E9aI+3FKSfegOUjZe4IlR8sfMKk5v4qdJdAcZQzE1oy2t4ccjWuZ5YXYA3SGPNzU1IZv/klv07ZvjWZlZUdLP0B0kuAXzv8rY48LcMi2PN9+o+XUyhzfnlfQ6Tm2q93Zqlpdzk7Tkh72RH/TB3PkDuoM8bje6g7zuNnQHqbu/kmmUnCskhyo+Why17MOlFjukH8gkEn9A2uoLssauHZKz4mazeOKlKfsPxnz6U6JYTO/6ljr5TJlKkQKl8Vosgcezcn4Fp9fwk3V5dwGnN5XpHXNokvGiS0ncJz1Uqa32XVFmtgoz77TVfpyau3qRfEgw3rL53vD4up45Rl4vWerTQ4XZAS2b137rVxb3rCJp2ZekSpx6hSdG6YJ49WIwFIqJ8bgYN0ePGdUsn57kBevj3JzmzV3hSEIPvA0q+WXr4CHjl0Z9x57R4CbJO8ts4OV3NMRJI5uksh59qq4oi3vqQk7dGCLjohi1IZNqdArvTeHx7QawH7XzArAfNZ79yF+F/Yjn245Hf/R/3TzpqmmEjPFtms6dp6Qii+nETwfl3CjenVR+7SeYanFQy2yaVfr0Kn2kSpLnOZEiUXr9bEa6IhLnIfUAjz9SpndI6P7xCJ2LJAg/8dKsxq9X4yfVFF5OK6+XqNmRc2OsoANvSOB/vl9ZHFQ3DpQZPVVzarMwOE7Mgb7IU+lpeeeRantTGOC9ZyZsfaX4B0IXCi+nC0u/XXBZLuH9x8rSi7JLhpKSeW01VV524I28+4reLruhDr8m47/shpMIdyXt+QK8G+ig6tyOzZ9PPihw+cHlB5cfXH5w+c+ky38GcxXAmQVn9pM7s3ZbzvkzcXZjuQtw0oRyTGvHI5oqq8TaKOPOGJ/8ybBHt9G/R+MJy0f/nmg8ESdf/b8iFqelBX1DRmkwISIiAYpKnSLqEWPI8I5dKHFDlFDnjWg0LpK/UbA3FBZJqa5oDInBzhsoJEbCN8XYLRTvjXUFO8Xmo+kERQfkot58QF/Ko1Lkli7dlasuJEV/CiCpt/uaGDNSDTqjUjxhrvnoa0Qlp2v/xZ6v/9jTrJvLr7/++gIpdesC+od/QD3NYeKKSok/fC1Ff7pEx3FzPBpLXLwYdF279PUfrxVLNAWLf6E7d9DFYHM80nv9D9f0/6F/RE08CiB68Y/mRXLNfenSVyUBqVVHX5uSfmXJk7jNeqZ3v6rA0FX+bj+Lky8rQ72TOPqSF3jf+WTeAqgHUA+gHkA9gHoA9QDqAdQ7w1CvUWn6jDfsKOUZQNDnBoKOBgcE3ncapzYf4WNj4Ho5KVvFLpcztFUoVvbuSrOJvEDqcly49NWJ07kd6d8RPqlqnWTJpT6qp8djoqoYCmmqMiIvo4+Q9CiRVR2Q/bhsVp+SGcl7IsxIXs/5ZEYC0A6gHUA7gHYA7QDaAbQDaAfQDqD9iwHtjdrbzaI4c49vJQEtG34/Bso53R1cJl912imvB2inGko75bdL6Tdpp7x10E75v0zaKeFkWKd855N1CvA64HXA64DXAa8DXge8Dngd8DrgdcDrXxBePxuUXn5bSi8fUHp9JKUXsy4R+qtqeQDoozIB7hLUGI444MJye88Ir3Fl/qteyYYBy2MyYPEnwoB1qrr4Eqmv/Lz3fFJfAVs4sIXXJt3x814g3Wk86Y5QhXTH4yaLUS3anZ5Y9DoJWyC+vd3NM789zG+2vMD89jG//czvVuZ3G/O7vfw372Z+M/LxjHw8Ix/PyMcz8vGMfDwjH8/IxzPyeRj5PIx8HkY+DyOfh5HPw8jnYeTzMPJ5GPk8jHxeRj4vI5+Xkc/LyOdl5PMy8nnL5APenLp4c/jW88mbA/4C+AtnMMIMdhDsYGPsYHu7l5HPy8jnZeQTGPkERj6BkU9g5BMY+QRGPoGRT2DkExj5BEY+HyOfj5HPx8jnY+TzMfL5GPl8jHw+Rj4fI5+Pkc/PyOdn5PMz8vkZ+fyMfH5GPj8jn5+Rz8/I52fka2Xka2Xka2Xka2Xka2Xka2Xka2Xka2Xka2Xka2Xka2Pka2Pka2Pka2Pka2Pka2Pka2Pka2Pka2Pka2Pka2fka2fka2fka2fka2fka2fka2fka2fka2fka7fKp8MsO5odvrXRNDvVg8rK2yUlPaSmh3Fqk4I8dXJNPhjWT4dfVH6dIr7J/mhhJlN4Plsz0mxtdm8Xbz6i/h3xMXQbf9RDr7t9Ay9Uq94SYCZB33i34Q3UivoKZz7qa4yMUsTXa0Z8fRDx/Xwivm0+CPgCgAMAVzXg2+aDeO+Jx3t9nuNxrMMRmp/gCE2IjTo3rG36ec4VDStERsGwQmQUzl0+H+culzlVbby7EU7VUeZeoS7m3uLxjdxdshmFuWk5rtH2vnnqou1d8wDFk+YDNvtwPCbg0qG4ZkNn6azqI+y25rHbjdKpx0an1ld/PLWWHeNrNnfaR2If0ab1UO9GKdRro9DSXDmeOi3nDJtNnerR20c0WTo3vFF6FGz0WFpVjqdHyynIZlOne8D3EUWWjidvPHN1h0QmfPlPb/lP4VRorn310VxTsKAd3FdmfiEuIbV3uh7sUjTcHk+9OIQHHAI45FzjEAfbnkxfxNGGp7PkVul+NdtfT63+Wr0FR10+bX/HtpveWt0smXJHnTxVP8S2h0KtHpZsrKMenq6HcPSLtNvjqYQeeQt6JFuELNaMLl76ftphPDRKFxJK8FGOM6txbuKhX+T9ORrxox+DtRcDeGCl8LxfzcwwG5TomkhtnJwbU9JJ7fAR+bg59Y5szLVYbX2rPJnn2tZAYW6CLH7p18Rz0D9F4/FHhWQfRbiWz5A1ZGE+OSd+CneKTj45t575T86RcHc4YbvHyANfnI/3xRm2GIFDCg7pud5iVCU66vBbc82gBv+REUz+S41gNuCTaY2QxTE/mH7S76WtHthKAnYB7MJHfDD98gIVDPhr9bSeiUM/nRlH+Lx3EsaxAcdWVquTSHNwgFOb1ODJuYeFuQkG2tsWMPty9GYZGCcJ4J2iFIyFo/osdbvJkkDoTKbeKb/1qWvDnIsz6QOVp0uFdFJ5c48sLav3cPYZpR4sxhV25f2pQjqpvezDy/OEposaWX0I01XHpOW46uLcvN7WwK+FmQ1msOOxvDI2RC/SNZtQtKWHjQoPZ4kJm3hJV3b1RZ+6MCvnHlKCRTm/RduSot/TOUDa8pC21NV8YW65sLSjLmTk3EM5N6xMk6RAZfhQGRui103DSjvIrO9UGHlvXtkbJxLqXHnmEm/AZKmsl17SMiFkzA2auYSki9kdJTuppF/hzQMltY7Hp/FjwyLQPMPC5JyWzarz/erGtDq1ohvMfS23rjxcKUzO4bG8vPsAP1kvDI7YqFYgjRbmJnBqC31HHBhkhoUKyQllY0Xd+wVvjlNvh3pBtIChZ0tYSNlKKX1Z/PKevD+lPX+lvejDQ+s2TfpIk8rwYzX/1GAocnHmsKE6pMub9vyVUWxijDgwL5LKsxW8vSLvp/FQVknrFGPFaJM6+QyPz+KRadritUi080ejQb/eIHV/aMEHb9X1Ps7Fadm8cX1iTFlbUoafybu76pt8MdA2osysaksrcq6PjiNKSYdT8/jBnJwbJpb6wQDO7HzYe0bNUVck3JnQG23VFTubVzaeKzOLRMMH6+pYlgwifWzKuVFleqMwOIqXDYeOktBpmV+oL0tnoTK2omaWaJ9oDIlU3qZPiHe/KLv3ieR9z+l2FKpOyjFkeoVG6DC3oUxvfNgbKQyOKtOblBcPffsffw4nRCTnx6hyifeRX1XzG0dfW4xyw+q9WlgrzLwjhsGkVCWNp9dMAln6euTcBl4eVcc2TQ5Z3ZchVLOUzK80YLcf4bFnxrwiPEcbhaUdq8NXkkRfiG6I3UHD17jVo6dOGav4/6jX/DNwm/EwQmK8MxbuoTc5qvTiirRB1oTdCToaPuyl1IUcSaTazuKD/g97+qpiOlOHA4WlPHWpqHQ9wViwW0yIMX1pNESKXvtPsZN4Sj2xaI8YS4RFi3tjlqKWxvBy/tYbjhGn4AotddXFBUOhMJE3GPl3Sy1dwUhcvKt7C476b7hs5f1X3x6oSxll4VAZfY4ns4RldnBXHdtU5/sRpTZDxHHXGcyIXR1fxwN9WiZH35K22q+N3Kd6w+OzysK7hqmixKxmc8sgVHOkP7Oi4mMNU2jR+S3XKE4t4Pwu+re/fPfNt83dIUQNvZZ9p8yOUSpfwo+pLyENVJbpBDvUSbF8w5RhJDyW60LOD9Dhgh/ty/llZEl+NBGdwW6Wvy/vLJJhtLCLM/PWWV+Pfsw8y1pqKBas2f+rd/8/gi8jocc+AgA=</script>
+<script>'use strict'
+const $ = (id) => document.getElementById(id)
+const icons = {
+  start: 'M3 5v14m17-14L8 12l12 7z',
+  prev: 'M6 5v14m12-13-7 6 7 6',
+  next: 'M18 5v14M6 6l7 6-7 6',
+  play: 'M7 5v14l12-7z',
+  pause: 'M8 5v14M16 5v14',
+  menu: 'M3 6h18M3 12h18M3 18h18',
+  close: 'M6 6l12 12M6 18L18 6',
+  import: 'M12 15V3m-5 5 5-5 5 5M4 15v5h16v-5',
+  download: 'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
+  book: 'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+  github:
+    'M8 21v-3c-3 1-4 0-5-2m13 5v-3q0-2-1-2c5-1 6-3 6-6q0-3-2-4 1-2 0-4-2 0-4 2-3-1-6 0-2-2-4-2-1 2 0 4-2 1-2 4c0 3 1 5 6 6q-1 0-1 2',
+  stack: 'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
+  loop: 'M4 11a8 8 0 0 1 14-4l2 2m0-6v6h-6m6 4a8 8 0 0 1-14 4l-2-2m0 6v-6h6',
+  provider: 'M12 2q0 10 10 10-10 0-10 10 0-10-10-10Q12 12 12 2zM20 2v5M17.5 4.5h5',
+  tools: 'M14 4a6 6 0 0 0-4 8L3 19l2 2 7-7a6 6 0 0 0 8-7l-4 4-3-3 4-4z',
+  runtime: 'M2 4h20v16H2zM6 9l3 3-3 3m6 0h5',
+  session: 'M3 6a9 3.5 0 1 0 18 0 9 3.5 0 1 0-18 0v12a9 3.5 0 1 0 18 0V6M3 12a9 3.5 0 1 0 18 0',
+  monitor: 'M2 4h20v13H2zM9 21h6m-3-4v4',
+  diff: 'M6 3h12v18H6zM9 9h6m-3-3v6m-3 4h6',
+  list: 'M4 6h.1M4 12h.1M4 18h.1M9 6h12M9 12h12M9 18h12',
+  overview: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+  rain: 'M6 15a4 4 0 0 1-1-8 7 7 0 0 1 14 1 4 4 0 0 1-1 7H6m1 3-1 3m6-3-1 3m6-3-1 3',
+}
+function icon(name, size = 17) {
+  return (
+    '<svg width="' +
+    size +
+    '" height="' +
+    size +
+    '" viewBox="0 0 24 24" fill="' +
+    (name === 'play' ? 'currentColor' : 'none') +
+    '" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' +
+    icons[name] +
+    '"/></svg>'
+  )
+}
+const blocks = {
+  context: ['上下文管理', 'Context Manager', 'stack', '#65dbc4', '#1ba898'],
+  loop: ['智能体循环', 'Agent Loop', 'loop', '#b19aff', '#8663e2'],
+  tools: ['工具系统', 'Tool System', 'tools', '#80b8ff', '#528bd9'],
+  provider: ['模型适配器', 'Model Provider', 'provider', '#eca6ee', '#c56cca'],
+  session: ['会话管理', 'Session Manager', 'session', '#ffc28b', '#d99b3d'],
+  runtime: ['执行环境', 'Execution Environment', 'runtime', '#9edca2', '#58a260'],
+}
+const pad = (x) => String(x).padStart(2, '0')
+function el(tag, cls = '', value = '') {
+  const x = document.createElement(tag)
+  if (cls) x.className = cls
+  x.textContent = value
+  return x
+}
+function show(title, ...nodes) {
+  stop()
+  $('modalTitle').textContent = title
+  $('body').replaceChildren(...nodes)
+  if (!$('modal').open) $('modal').showModal()
+}
+let data, id, r, pos, timer, imported, current, key
+const end = () => r.events.length - 1
+function stop() {
+  clearInterval(timer)
+  timer = null
+  $('play').innerHTML = icon('play')
+  $('play').setAttribute('aria-label', '播放')
+  document.body.classList.remove('playing')
+}
+function play() {
+  stop()
+  if (pos === end()) go(0)
+  $('play').innerHTML = icon('pause')
+  $('play').setAttribute('aria-label', '暂停')
+  document.body.classList.add('playing')
+  timer = setInterval(() => go(pos + 1), 1150 / Number($('speed').value))
+}
+function scrub(i) {
+  stop()
+  go(i)
+}
+function drawGraph() {
+  for (const [k, [zh, en, image, color]] of Object.entries(blocks)) {
+    const b = el('button', 'node')
+    b.style.setProperty('--c', color)
+    b.dataset.key = k
+    b.title = '定位到' + zh + '的下一个事件'
+    b.innerHTML =
+      '<span class="glyph">' +
+      icon(image, 21) +
+      '</span><div><strong>' +
+      zh +
+      '</strong><small>' +
+      en +
+      '</small></div>'
+    b.onclick = () => {
+      const next = r.events.findIndex((e, i) => e.owner === k && i > pos)
+      const index = next < 0 ? r.events.findIndex((e) => e.owner === k) : next
+      if (index < 0) show(zh, el('p', '', '当前条件下没有调用这个组件。'))
+      else scrub(index)
+    }
+    $('map').append(b)
+  }
+}
+function drawNav() {
+  const nav = $('library')
+  nav.replaceChildren()
+  const entry = (k, label, glyph) => {
+    const b = el('button', k === id ? 'sel' : '')
+    b.dataset.id = k
+    if (glyph) b.innerHTML = icon(glyph)
+    else b.append(el('span', '', k))
+    b.append(document.createTextNode(label))
+    b.setAttribute('aria-pressed', String(k === id))
+    b.onclick = () => load(k)
+    nav.append(b)
+  }
+  nav.append(el('h3', '', '运行概览'))
+  entry('00', '完整流程', 'overview')
+  nav.append(el('h3', '', '对照实验'))
+  for (let i = 1; i <= 8; i++) entry(pad(i), data.scenarios[pad(i)][0])
+  nav.append(el('h3', '', '项目实战'))
+  entry('rainlog', 'Rainlog 雨间', 'rain')
+  if (imported) entry('custom', '导入的记录', 'import')
+}
+function load(scenario, variant = scenario) {
+  document.body.classList.remove('menu')
+  stop()
+  id = scenario
+  key = variant
+  r = id === 'custom' ? imported : data.traces[key]
+  const isExp = /^0[1-8]$/.test(id)
+  const [headline, sub] = data.scenarios[id] ?? ['导入的记录', r.task]
+  $('crumb').textContent = isExp
+    ? 'EXPERIMENT  /  ' + id + ' OF 08'
+    : id === '00'
+      ? 'HARNESS  /  OVERVIEW'
+      : id === 'rainlog'
+        ? 'CASE STUDY  /  RAINLOG'
+        : 'LOCAL  /  TRACE'
+  $('title').textContent = id === '00' ? '一次任务，六个组件' : headline
+  $('subtitle').textContent = id === '00' ? r.task : sub
+  $('variants').replaceChildren()
+  const variants = {
+    '03': [
+      ['03', '提取报错'],
+      ['tail', '末尾 100 行'],
+    ],
+    '04': [
+      ['00', '6,000'],
+      ['04', '1,450'],
+      ['small', '850'],
+    ],
+    '07': [
+      ['twice', '2 轮'],
+      ['07', '4 轮'],
+    ],
+  }
+  const choices = variants[id] ?? [
+    ['00', '基线'],
+    [id, '本次实验'],
+  ]
+  if (isExp)
+    for (const [v, label] of choices) {
+      const b = el('button', v === variant ? 'sel' : '', label)
+      b.setAttribute('aria-pressed', String(v === variant))
+      b.onclick = () => load(id, v)
+      $('variants').append(b)
+    }
+  drawNav()
+  $('info').textContent =
+    id === 'custom' ? '导入记录仅在浏览器本地解析' : '模型决策由脚本预设，读写与测试由 Node.js 实际执行'
+  $('seek').max = end()
+  // 直接定位教学观察点，仍可从头播放。基线对照定位到相同的决策轮次。
+  const focus = {
+    '00': 2,
+    '01': 1,
+    '02': 2,
+    '03': 2,
+    '04': 4,
+    '05': 3,
+    '06': 3,
+    '07': 2,
+    '08': 4,
+    rainlog: 3,
+    custom: 1,
+  }
+  const start = r.events.findIndex((e) => e.request && e.round === focus[id])
+  go(start < 0 ? 0 : start)
+}
+function contextView(q) {
+  const c = $('context')
+  c.replaceChildren()
+  $('json').disabled = !q
+  if (!q) {
+    c.append(el('p', '', '等待第一次组装上下文。'))
+    return
+  }
+  const meter = el('div', 'meter'),
+    caption = el('div'),
+    bar = el('i')
+  caption.append('估算输入 / 预算', el('b', '', q.estimate + ' / ' + q.budget + ' tok'))
+  bar.style.setProperty('--width', Math.min(100, (100 * q.estimate) / q.budget) + '%')
+  if (q.estimate > q.budget) bar.style.setProperty('--fill', '#db6776')
+  meter.append(caption, bar)
+  c.append(meter)
+  const field = (k, value, pre = false) => {
+    const d = el('div', 'field')
+    d.append(el('div', 'tag', k), el(pre ? 'pre' : 'p', '', value))
+    c.append(d)
+  }
+  if (q.estimate > q.budget) field('OVER BUDGET', '超过预算，本轮未发送')
+  if (q.memory) field('COMPACTION', q.memory)
+  const last = q.groups.at(-1)
+  if (last)
+    for (const p of last.pairs)
+      field('TOOL  /  ' + p.call.name + '  ·  ' + p.result.code, p.result.content, true)
+  field('USER', q.task)
+  field('PROJECT', q.rules || '未加载项目规则')
+  field('TOOLS', q.tools.join('  ·  ') || '工具已关闭')
+  field('SYSTEM', q.system)
+  field('HISTORY', '保留 ' + q.groups.length + ' 组，已压缩 ' + q.dropped + ' 组。点击 JSON 查看完整输入。')
+  c.scrollTop = 0
+}
+function go(n) {
+  pos = Math.max(0, Math.min(end(), n))
+  if (pos === end()) stop()
+  const e = r.events[pos],
+    actors = blocks[e.owner],
+    recent = r.events.slice(0, pos + 1)
+  $('position').textContent = pad(pos + 1) + ' / ' + endPlusOne()
+  $('mode').textContent = (id === 'custom' ? '导入' : '教学') + '回放  /  ' + actors[0]
+  $('counter').textContent =
+    '第 ' + pad(e.round) + ' 轮  ·  工具 ' + pad(recent.filter((x) => x.owner === 'runtime').length) + ' 次'
+  $('seek').value = String(pos)
+  $('seek').style.setProperty('--pct', (100 * pos) / Math.max(1, end()) + '%')
+  $('reset').disabled = $('prev').disabled = pos === 0
+  $('next').disabled = pos === end()
+  for (const b of document.querySelectorAll('.node'))
+    b.classList.toggle('active', b.dataset.key === e.owner)
+  $('links').style.setProperty('--lit', actors[3])
+  for (const path of $('links').children)
+    path.classList.toggle('on', path.dataset.ends.split(' ').includes(e.owner))
+  const log = $('log')
+  log.replaceChildren()
+  recent.forEach((step, i) => {
+    const b = el('button', 'event' + (i === pos ? ' now' : ''))
+    const dot = el('i')
+    dot.style.setProperty('--dot', blocks[step.owner][4])
+    b.append(el('small', '', pad(i + 1)), dot, el('span', '', step.title))
+    b.title = blocks[step.owner][0] + ' · 查看详情'
+    b.onclick = () => {
+      scrub(i)
+      inspect()
+    }
+    log.append(b)
+  })
+  log.scrollTop = log.scrollHeight
+  current = recent.findLast((x) => x.request)?.request
+  contextView(current)
+  const client = $('client')
+  const sender = el('div', 'sender')
+  sender.innerHTML = '<i>' + icon('loop', 15) + '</i> HARNESS'
+  client.replaceChildren(el('div', 'bubble', r.task), sender)
+  if (pos === 0) client.append(el('div', 'progress', '任务已接收'))
+  else {
+    const items = recent.slice(1).filter((x) => x.ui)
+    if (!items.length) client.append(el('div', 'progress', '正在分析任务…'))
+    for (const item of items) {
+      const row = el('div', 'progress', item.ui)
+      if (item.detail.startsWith('通过 ')) row.append(el('small', '', item.detail.split('\n')[0]))
+      client.append(row)
+    }
+  }
+  client.scrollTop = client.scrollHeight
+}
+function endPlusOne() {
+  return pad(r.events.length)
+}
+function inspect() {
+  const e = r.events[pos]
+  show(
+    pad(pos + 1) + ' · ' + e.title,
+    el('p', '', blocks[e.owner][1] + '　/　第 ' + e.round + ' 轮'),
+    el('pre', '', e.detail)
+  )
+}
+function requestJSON(q) {
+  const messages = [
+    { role: 'system', content: q.system },
+    { role: 'user', content: [q.task, q.rules, q.memory].filter(Boolean).join('\n') },
+  ]
+  for (const g of q.groups) {
+    messages.push({
+      role: 'assistant',
+      content: g.text || null,
+      tool_calls: g.pairs.map(({ call: t }) => ({
+        id: t.id,
+        type: 'function',
+        function: { name: t.name, arguments: JSON.stringify(t.args) },
+      })),
+    })
+    for (const { call: t, result: s } of g.pairs)
+      messages.push({ role: 'tool', tool_call_id: t.id, content: s.code + '\n' + s.content })
+  }
+  return {
+    messages,
+    ...(q.tools.length ? { tools: data.schemas.filter((s) => q.tools.includes(s.function.name)) } : {}),
+  }
+}
+function outcome() {
+  scrub(end())
+  const diff = el('pre')
+  for (const line of (r.diff || '没有文件变更').split('\n'))
+    diff.append(
+      el('span', line.startsWith('+') ? 'add' : line.startsWith('-') ? 'remove' : '', line + '\n')
+    )
+  const retry = el('button', '', '回到开头')
+  retry.onclick = () => {
+    $('modal').close()
+    scrub(0)
+  }
+  show(
+    r.status + ' · ' + r.events.at(-1).title,
+    el('p', '', r.rounds + ' 轮决策  /  ' + r.calls + ' 次工具调用  /  ' + r.events.length + ' 个事件'),
+    el('p', '', r.events.at(-1).detail),
+    el('h3', '', '工作副本变更'),
+    diff,
+    retry
+  )
+}
+function valid(t) {
+  const str = (s) => typeof s === 'string'
+  const check = (q) =>
+    q &&
+    [q.system, q.task, q.memory, q.rules].every(str) &&
+    Array.isArray(q.tools) &&
+    q.tools.every(str) &&
+    [q.budget, q.estimate, q.dropped].every(Number.isFinite) &&
+    q.budget > 0 &&
+    Array.isArray(q.groups) &&
+    q.groups.every(
+      (g) =>
+        Array.isArray(g.pairs) &&
+        g.pairs.every(
+          (p) => str(p.call.name) && str(p.call.id) && str(p.result.code) && str(p.result.content)
+        )
+    )
+  return (
+    t.format === 'harness-lab/v1' &&
+    [t.task, t.diff, t.status].every(str) &&
+    Number.isFinite(t.calls) &&
+    Number.isFinite(t.rounds) &&
+    Array.isArray(t.events) &&
+    t.events.length > 0 &&
+    t.events.length <= 2000 &&
+    t.events.every(
+      (e) =>
+        str(e.owner) &&
+        Object.hasOwn(blocks, e.owner) &&
+        (!e.ui || str(e.ui)) &&
+        str(e.title) &&
+        str(e.detail) &&
+        Number.isInteger(e.round) &&
+        (!e.request || check(e.request))
+    )
+  )
+}
+async function boot() {
+  const bytes = Uint8Array.from(atob($('data').textContent.trim()), (c) => c.charCodeAt(0))
+  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))
+  data = await new Response(stream).json()
+  document
+    .querySelectorAll('[data-icon]')
+    .forEach((b) => b.insertAdjacentHTML('afterbegin', icon(b.dataset.icon)))
+  drawGraph()
+  window.addEventListener('resize', () => {
+    for (const name of ['log', 'client']) $(name).scrollTop = $(name).scrollHeight
+  })
+  load('00')
+  $('menu').onclick = () => document.body.classList.toggle('menu')
+  $('veil').onclick = () => document.body.classList.remove('menu')
+  $('inspect').onclick = inspect
+  $('json').onclick = () =>
+    show('请求内容 · 消息与工具定义', el('pre', '', JSON.stringify(requestJSON(current), null, 2)))
+  $('reset').onclick = () => scrub(0)
+  $('next').onclick = () => scrub(pos + 1)
+  $('prev').onclick = () => scrub(pos - 1)
+  $('seek').oninput = (e) => scrub(Number(e.target.value))
+  $('play').onclick = () => (timer ? stop() : play())
+  $('speed').onchange = () => {
+    if (timer) play()
+  }
+  $('result').onclick = outcome
+  $('close').onclick = () => $('modal').close()
+  $('save').onclick = () => {
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(r)], { type: 'application/json' }))
+    a.download = 'harness-' + key + '.trace.json'
+    a.click()
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000)
+  }
+  $('import').onclick = () => {
+    stop()
+    $('pick').click()
+  }
+  $('pick').onchange = async (e) => {
+    try {
+      const file = e.target.files[0]
+      if (!file || file.size > 5 * 1024 * 1024) throw Error()
+      const trace = JSON.parse(await file.text())
+      if (!valid(trace)) throw Error()
+      imported = trace
+      load('custom')
+    } catch {
+      show('导入失败', el('p', '', '请选择 CLI 用 --json 导出的记录，文件上限为 5 MB。'))
+    } finally {
+      e.target.value = ''
+    }
+  }
+  $('help').onclick = () =>
+    show(
+      '如何观察一次任务',
+      el('h3', '', '01   找到关键帧'),
+      el(
+        'p',
+        '',
+        '切换实验后会定位到关键步骤。用左下角的回到开头按钮重新播放，或按左右方向键逐步查看。点击图中的组件可跳转到它的下一次活动。'
+      ),
+      el('h3', '', '02   对比三个视图'),
+      el(
+        'p',
+        '',
+        '左侧点击事件查看详情。中间是最近一次模型输入的摘要，JSON 展示消息和工具定义。右侧只显示用户可见的进展。点击查看结局可直接检查最终状态和变更。'
+      ),
+      el('h3', '', '03   亲手验证'),
+      el(
+        'p',
+        '',
+        '实验 03 切换到末尾 100 行，观察第 2 轮模型能否看到失败原因。实验 04 的三个数值是估算输入预算。切换配置会载入对应的运行记录。'
+      ),
+      el('pre', '', 'node cli.ts 03 --json > my.trace.json'),
+      el(
+        'p',
+        '',
+        '回放不会连接模型或修改文件。要重跑实验，在项目目录运行上面的命令，再导入 JSON。记录可能含源代码，请勿公开敏感数据。'
+      )
+    )
+  document.onkeydown = (e) => {
+    if (e.key === 'Escape') document.body.classList.remove('menu')
+    if (
+      $('modal').open ||
+      e.ctrlKey ||
+      e.metaKey ||
+      e.altKey ||
+      ['INPUT', 'SELECT'].includes(e.target.tagName)
+    )
+      return
+    if (e.key === 'ArrowLeft') scrub(pos - 1)
+    else if (e.key === 'ArrowRight') scrub(pos + 1)
+    else if (e.code === 'Space' && e.target.tagName !== 'BUTTON') timer ? stop() : play()
+    else return
+    e.preventDefault()
+  }
+}
+boot().catch(() => {
+  $('subtitle').textContent =
+    '无法加载回放。请用支持 DecompressionStream 的新版 Chrome、Safari 或 Firefox 打开完整的 index.html。'
+})
+</script>
+</body>
+</html>
